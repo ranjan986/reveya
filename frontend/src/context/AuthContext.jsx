@@ -1,0 +1,83 @@
+import React, { createContext, useContext, useState, useEffect } from 'react';
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
+const AuthContext = createContext();
+
+export const useAuth = () => useContext(AuthContext);
+
+export const AuthProvider = ({ children }) => {
+    const [user, setUser] = useState(null);
+    const [token, setToken] = useState(localStorage.getItem('token') || null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        if (token) {
+            localStorage.setItem('token', token);
+            fetchProfile(token);
+        } else {
+            localStorage.removeItem('token');
+            setUser(null);
+            setLoading(false);
+        }
+    }, [token]);
+
+    const fetchProfile = async (t) => {
+        try {
+            const res = await fetch(`${API_BASE}/api/auth/profile`, {
+                headers: { Authorization: `Bearer ${t}` }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                setUser(data.user);
+            } else {
+                setToken(null);
+            }
+        } catch (e) {
+            console.error("Failed to fetch profile", e);
+            setToken(null);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const login = async (email, password) => {
+        const res = await fetch(`${API_BASE}/api/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            setToken(data.token);
+            setUser(data.user);
+            return { success: true };
+        }
+        return { success: false, error: data.error };
+    };
+
+    const register = async (name, email, password) => {
+        const res = await fetch(`${API_BASE}/api/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            setToken(data.token);
+            setUser(data.user);
+            return { success: true };
+        }
+        return { success: false, error: data.error };
+    };
+
+    const logout = () => {
+        setToken(null);
+    };
+
+    return (
+        <AuthContext.Provider value={{ user, token, loading, login, register, logout }}>
+            {children}
+        </AuthContext.Provider>
+    );
+};
