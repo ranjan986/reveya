@@ -3,6 +3,16 @@
 ## Overview
 Rayeva AI is a high-performance, full-stack platform designed to automate and optimize sustainable B2B commerce. This project implements four core AI modules to reduce manual effort, improve procurement strategies, and automate environmental impact reporting.
 
+## 🎬 Demo Video
+
+<video src="assets/demo.mp4" controls width="100%" style="border-radius:12px; max-width:900px;">
+  Your browser does not support the video tag.
+</video>
+
+> 📌 A 3–5 minute walkthrough of the Rayeva AI platform features.
+
+---
+
 ## 🚀 Implemented Modules
 
 ### 1. AI Auto-Category & Tag Generator
