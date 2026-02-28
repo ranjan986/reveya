@@ -10,8 +10,6 @@ import {
     Code
 } from 'lucide-react';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-
 const AutoCategoryGenerator = () => {
     const [isGenerating, setIsGenerating] = useState(false);
     const [output, setOutput] = useState(null);
@@ -35,7 +33,7 @@ const AutoCategoryGenerator = () => {
         try {
             const materialsArray = materials.split(',').map(m => m.trim()).filter(Boolean);
 
-            const response = await fetch(`${API_BASE}/api/classify`, {
+            const response = await fetch('http://localhost:5000/api/classify', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

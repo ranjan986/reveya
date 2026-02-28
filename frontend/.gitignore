@@ -1,23 +1,26 @@
-# Environment variables — NEVER commit these
-.env
-.env.local
-.env.production.local
-.env.development.local
-
-# Note: .env.development and .env.production are committed (they contain VITE_API_URL only, no secrets)
-
-# Vercel
-.vercel
-
 # Dependencies
 node_modules/
 
 # Build output
 dist/
+build/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Vercel
+.vercel
 
 # Logs
-*.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor
+.vscode/
+.idea/
 
 # OS
 .DS_Store

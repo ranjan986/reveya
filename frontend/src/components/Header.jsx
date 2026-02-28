@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, Bell, User, CheckCircle2, Menu, LogOut } from 'lucide-react';
+import { Search, Bell, Menu, LogOut, UserCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const Header = ({ activePage, toggleSidebar }) => {
@@ -59,11 +59,7 @@ const Header = ({ activePage, toggleSidebar }) => {
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#22c55e] to-teal-400 p-[2px]">
                                 <div className="w-full h-full bg-white rounded-lg flex items-center justify-center overflow-hidden">
-                                    <img
-                                        src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user?.name || 'Felix'}`}
-                                        alt="avatar"
-                                        className="w-full h-full object-cover"
-                                    />
+                                    <UserCircle className="text-[#22c55e]" size={36} strokeWidth={1.5} />
                                 </div>
                             </div>
                             <button

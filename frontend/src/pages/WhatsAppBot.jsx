@@ -11,8 +11,6 @@ import {
     Search
 } from 'lucide-react';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-
 const WhatsAppBot = () => {
     const [messages, setMessages] = useState([
         { id: 1, type: 'ai', text: "Hello! I'm Rayeva's sustainability assistant. How can I help you today?", time: '10:00 AM' },
@@ -46,7 +44,7 @@ const WhatsAppBot = () => {
         setIsTyping(true);
 
         try {
-            const response = await fetch(`${API_BASE}/api/chat`, {
+            const response = await fetch('http://localhost:5000/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

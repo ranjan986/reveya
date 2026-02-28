@@ -13,8 +13,6 @@ import {
     Leaf
 } from 'lucide-react';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-
 const B2BProposalGenerator = () => {
     const [isGenerating, setIsGenerating] = useState(false);
     const [output, setOutput] = useState(null);
@@ -37,7 +35,7 @@ const B2BProposalGenerator = () => {
         setOutput(null);
 
         try {
-            const response = await fetch(`${API_BASE}/api/propose`, {
+            const response = await fetch('http://localhost:5000/api/propose', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

@@ -5,7 +5,9 @@ import {
     Trash2,
     Wind,
     ArrowUpRight,
-    ArrowDownRight
+    ArrowDownRight,
+    Play,
+    Link
 } from 'lucide-react';
 import {
     LineChart,
@@ -19,23 +21,6 @@ import {
     Pie,
     Cell
 } from 'recharts';
-
-const data = [
-    { name: 'Mon', requests: 400, impact: 240 },
-    { name: 'Tue', requests: 300, impact: 139 },
-    { name: 'Wed', requests: 200, impact: 980 },
-    { name: 'Thu', requests: 278, impact: 390 },
-    { name: 'Fri', requests: 189, impact: 480 },
-    { name: 'Sat', requests: 239, impact: 380 },
-    { name: 'Sun', requests: 349, impact: 430 },
-];
-
-const pieData = [
-    { name: 'Auto Category', value: 400 },
-    { name: 'B2B Proposals', value: 300 },
-    { name: 'Impact Reports', value: 300 },
-    { name: 'WhatsApp Bot', value: 200 },
-];
 
 const COLORS = ['#22c55e', '#14b8a6', '#0ea5e9', '#f59e0b'];
 
@@ -60,18 +45,32 @@ const StatCard = ({ title, value, unit, icon: Icon, trend, trendValue, color }) 
     </div>
 );
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+// Convert any YouTube URL to embed URL
+const getYouTubeEmbedUrl = (url) => {
+    if (!url) return null;
+    try {
+        if (url.includes('youtube.com/embed/')) return url;
+        const shortMatch = url.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
+        if (shortMatch) return `https://www.youtube.com/embed/${shortMatch[1]}`;
+        const watchMatch = url.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+        if (watchMatch) return `https://www.youtube.com/embed/${watchMatch[1]}`;
+    } catch (_) { }
+    return null;
+};
 
 const Dashboard = ({ setActivePage }) => {
     const [stats, setStats] = React.useState(null);
     const [chartData, setChartData] = React.useState([]);
     const [pieData, setPieData] = React.useState([]);
     const [loading, setLoading] = React.useState(true);
+    const [videoInput, setVideoInput] = React.useState('');
+    const [embedUrl, setEmbedUrl] = React.useState(null);
+    const [videoError, setVideoError] = React.useState('');
 
     React.useEffect(() => {
         const fetchStats = async () => {
             try {
-                const response = await fetch(`${API_BASE}/api/stats`);
+                const response = await fetch('http://localhost:5000/api/stats');
                 const data = await response.json();
                 setStats(data.stats);
                 setChartData(data.chartData);
@@ -84,6 +83,16 @@ const Dashboard = ({ setActivePage }) => {
         };
         fetchStats();
     }, []);
+
+    const handleLoadVideo = () => {
+        setVideoError('');
+        const url = getYouTubeEmbedUrl(videoInput.trim());
+        if (url) {
+            setEmbedUrl(url);
+        } else {
+            setVideoError('Invalid YouTube URL. Please enter a valid link like https://youtu.be/xxxx or https://youtube.com/watch?v=xxxx');
+        }
+    };
 
     if (loading) {
         return (
@@ -112,42 +121,10 @@ const Dashboard = ({ setActivePage }) => {
 
             {/* Stats Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <StatCard
-                    title="Total AI Requests"
-                    value={stats?.totalRequests || 0}
-                    unit="Req"
-                    icon={TrendingUp}
-                    trend="up"
-                    trendValue="12.5"
-                    color="bg-emerald-500"
-                />
-                <StatCard
-                    title="Active Modules"
-                    value={stats?.activeModules || 4}
-                    unit="Active"
-                    icon={Package}
-                    trend="up"
-                    trendValue="0"
-                    color="bg-blue-500"
-                />
-                <StatCard
-                    title="Plastic Saved"
-                    value={stats?.plasticSaved || 0}
-                    unit="kg"
-                    icon={Trash2}
-                    trend="up"
-                    trendValue="8.2"
-                    color="bg-teal-500"
-                />
-                <StatCard
-                    title="Carbon Avoided"
-                    value={stats?.carbonAvoided || 0}
-                    unit="kg CO2"
-                    icon={Wind}
-                    trend="up"
-                    trendValue="15.8"
-                    color="bg-emerald-600"
-                />
+                <StatCard title="Total AI Requests" value={stats?.totalRequests || 0} unit="Req" icon={TrendingUp} trend="up" trendValue="12.5" color="bg-emerald-500" />
+                <StatCard title="Active Modules" value={stats?.activeModules || 4} unit="Active" icon={Package} trend="up" trendValue="0" color="bg-blue-500" />
+                <StatCard title="Plastic Saved" value={stats?.plasticSaved || 0} unit="kg" icon={Trash2} trend="up" trendValue="8.2" color="bg-teal-500" />
+                <StatCard title="Carbon Avoided" value={stats?.carbonAvoided || 0} unit="kg CO2" icon={Wind} trend="up" trendValue="15.8" color="bg-emerald-600" />
             </div>
 
             {/* Charts Section */}
@@ -170,37 +147,11 @@ const Dashboard = ({ setActivePage }) => {
                         <ResponsiveContainer width="100%" height="100%">
                             <LineChart data={chartData}>
                                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                <XAxis
-                                    dataKey="name"
-                                    axisLine={false}
-                                    tickLine={false}
-                                    tick={{ fontSize: 12, fontWeight: 600, fill: '#64748b' }}
-                                    dy={10}
-                                />
+                                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fontWeight: 600, fill: '#64748b' }} dy={10} />
                                 <YAxis hide />
-                                <Tooltip
-                                    contentStyle={{
-                                        borderRadius: '16px',
-                                        border: 'none',
-                                        boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)',
-                                        padding: '12px'
-                                    }}
-                                />
-                                <Line
-                                    type="monotone"
-                                    dataKey="requests"
-                                    stroke="#22c55e"
-                                    strokeWidth={4}
-                                    dot={{ r: 6, fill: '#22c55e', strokeWidth: 4, stroke: '#fff' }}
-                                    activeDot={{ r: 8, strokeWidth: 0 }}
-                                />
-                                <Line
-                                    type="monotone"
-                                    dataKey="impact"
-                                    stroke="#e2e8f0"
-                                    strokeWidth={4}
-                                    dot={false}
-                                />
+                                <Tooltip contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)', padding: '12px' }} />
+                                <Line type="monotone" dataKey="requests" stroke="#22c55e" strokeWidth={4} dot={{ r: 6, fill: '#22c55e', strokeWidth: 4, stroke: '#fff' }} activeDot={{ r: 8, strokeWidth: 0 }} />
+                                <Line type="monotone" dataKey="impact" stroke="#e2e8f0" strokeWidth={4} dot={false} />
                             </LineChart>
                         </ResponsiveContainer>
                     </div>
@@ -211,15 +162,7 @@ const Dashboard = ({ setActivePage }) => {
                     <div className="h-[250px] w-full flex items-center justify-center relative">
                         <ResponsiveContainer width="100%" height="100%">
                             <PieChart>
-                                <Pie
-                                    data={pieData}
-                                    cx="50%"
-                                    cy="50%"
-                                    innerRadius={65}
-                                    outerRadius={85}
-                                    paddingAngle={8}
-                                    dataKey="value"
-                                >
+                                <Pie data={pieData} cx="50%" cy="50%" innerRadius={65} outerRadius={85} paddingAngle={8} dataKey="value">
                                     {pieData.map((entry, index) => (
                                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                                     ))}
@@ -243,6 +186,71 @@ const Dashboard = ({ setActivePage }) => {
                             </div>
                         ))}
                     </div>
+                </div>
+            </div>
+
+            {/* ── Demo Video Section ── */}
+            <div className="glass-card p-8">
+                <div className="flex items-center gap-3 mb-6">
+                    <div className="p-3 rounded-xl bg-emerald-50">
+                        <Play size={22} className="text-emerald-600" />
+                    </div>
+                    <div>
+                        <h3 className="text-lg font-bold text-slate-800">Platform Demo Video</h3>
+                        <p className="text-sm text-slate-500 font-medium">Watch the 3–5 minute walkthrough of Rayeva AI features</p>
+                    </div>
+                </div>
+
+                {/* URL Input Row */}
+                <div className="flex gap-3 mb-4">
+                    <div className="relative flex-1">
+                        <Link size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input
+                            id="demo-video-url-input"
+                            type="text"
+                            value={videoInput}
+                            onChange={(e) => { setVideoInput(e.target.value); setVideoError(''); }}
+                            onKeyDown={(e) => e.key === 'Enter' && handleLoadVideo()}
+                            placeholder="Paste YouTube URL (e.g. https://youtu.be/xxxx or ?v=xxxx)"
+                            className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 transition-all"
+                        />
+                    </div>
+                    <button
+                        id="demo-video-load-btn"
+                        onClick={handleLoadVideo}
+                        className="btn-primary whitespace-nowrap"
+                    >
+                        <Play size={16} />
+                        Load Video
+                    </button>
+                </div>
+
+                {/* Error message */}
+                {videoError && (
+                    <p className="text-sm text-rose-500 font-medium mb-4">{videoError}</p>
+                )}
+
+                {/* Video Player */}
+                <div className="w-full rounded-2xl overflow-hidden bg-slate-900 aspect-video flex items-center justify-center shadow-xl">
+                    {embedUrl ? (
+                        <iframe
+                            src={embedUrl}
+                            title="Rayeva Platform Demo"
+                            className="w-full h-full"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                        />
+                    ) : (
+                        <div className="flex flex-col items-center gap-4 text-slate-500 select-none">
+                            <div className="w-20 h-20 rounded-full bg-slate-800 flex items-center justify-center shadow-inner">
+                                <Play size={36} className="text-emerald-400 ml-1" />
+                            </div>
+                            <p className="text-sm font-medium">
+                                Enter a YouTube URL above and click{' '}
+                                <span className="text-emerald-400 font-bold">Load Video</span>
+                            </p>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

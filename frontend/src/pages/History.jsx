@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { History as HistoryIcon, Search, Filter, ExternalLink } from 'lucide-react';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-
 const History = () => {
     const [logs, setLogs] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -13,7 +11,7 @@ const History = () => {
             try {
                 // We'll use the stats endpoint for now or create a dedicated one if needed
                 // For simplicity, let's assume we can fetch all logs
-                const response = await fetch(`${API_BASE}/api/stats`);
+                const response = await fetch('http://localhost:5000/api/stats');
                 const data = await response.json();
                 // In a real app, we'd have a /logs endpoint. 
                 // For this demo, let's mock the list if not directly available from stats

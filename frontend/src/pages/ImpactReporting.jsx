@@ -12,8 +12,6 @@ import {
     Navigation
 } from 'lucide-react';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-
 const ImpactReporting = () => {
     const [isCalculating, setIsCalculating] = useState(false);
     const [result, setResult] = useState(null);
@@ -42,7 +40,7 @@ const ImpactReporting = () => {
         setIsCalculating(true);
 
         try {
-            const response = await fetch(`${API_BASE}/api/impact`, {
+            const response = await fetch('http://localhost:5000/api/impact', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
