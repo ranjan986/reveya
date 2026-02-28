@@ -12,6 +12,12 @@ build/
 
 # Vercel
 .vercel
+node_modules/
+
+# Large video files
+*.mp4
+*.mov
+*.avi
 
 # Logs
 npm-debug.log*
